@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEFL Writing Architect: Spin &amp; Sequence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & TOKENS
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+
+      /* Email Palette (Emerald / Teal) */
+      --email-primary: #0d9488;
+      --email-dark: #0f766e;
+      --email-bg: #f0fdfa;
+      --email-border: #99f6e4;
+      --email-text: #115e59;
+
+      /* Academic Discussion Palette (Indigo / Violet) */
+      --acad-primary: #4f46e5;
+      --acad-dark: #4338ca;
+      --acad-bg: #eef2ff;
+      --acad-border: #c7d2fe;
+      --acad-text: #3730a3;
+
+      /* Confidence & Gamification Accents (Amber / Gold / Success) */
+      --gold-primary: #f59e0b;
+      --gold-light: #fef3c7;
+      --gold-border: #fcd34d;
+      --gold-text: #92400e;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 32px -8px rgba(15, 23, 42, 0.14);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       TOP GAMIFICATION & CONFIDENCE HUD
+       ========================================================================== */
+    .hud-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #134e4a 100%);
+      color: #ffffff;
+      padding: 0.85rem 1.5rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .hud-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2dd4bf, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* Rank & XP Bar */
+    .rank-widget {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0.45rem 0.9rem;
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.32rem;
+    }
+
+    .rank-label {
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .xp-numbers {
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .xp-track {
+      height: 7px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #34d399);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Stats Pills */
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 0.4rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .stat-chip.streak-hot {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+    }
+
+    .btn-hud {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-hud:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ==========================================================================
+       VIEW CONTAINERS
+       ========================================================================== */
+    .main-container {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      flex: 1;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       STAGE 1: 10-SLOT SPINNING WHEEL HUB
+       ========================================================================== */
+    .wheel-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 980px) {
+      .wheel-stage {
+        grid-template-columns: 1fr;
+        padding: 1.35rem;
+        text-align: center;
+      }
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Top Pointer Needle */
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.3));
+      transform-origin: 50% 18%;
+      transition: transform 0.08s ease-out;
+    }
+
+    .wheel-pointer.tick {
+      transform: translateX(-50%) rotate(-18deg);
+    }
+
+    .wheel-rotator {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), 0 0 0 8px #ffffff, 0 0 0 11px #cbd5e1;
+      transition: transform 4.2s cubic-bezier(0.14, 0.85, 0.22, 1);
+      will-change: transform;
+    }
+
+    .wheel-rotator svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .btn-spin-center {
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-spin-center:hover:not(:disabled) {
+      transform: scale(1.07);
+      box-shadow: 0 10px 26px rgba(217, 119, 6, 0.55);
+    }
+
+    .btn-spin-center:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+      transform: scale(0.97);
+    }
+
+    .wheel-info-panel h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+    }
+
+    .wheel-info-panel p {
+      color: var(--text-body);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+      text-align: left;
+    }
+
+    .legend-card {
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .legend-card.email {
+      background: var(--email-bg);
+      border-color: var(--email-border);
+    }
+
+    .legend-card.academic {
+      background: var(--acad-bg);
+      border-color: var(--acad-border);
+    }
+
+    .legend-card h3 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+
+    .legend-card.email h3 { color: var(--email-text); }
+    .legend-card.academic h3 { color: var(--acad-text); }
+
+    .legend-card span {
+      font-size: 0.78rem;
+      color: var(--text-body);
+      display: block;
+    }
+
+    .wheel-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    @media (max-width: 980px) {
+      .wheel-cta-row {
+        justify-content: center;
+      }
+    }
+
+    .btn-primary-large {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary-large:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #0f172a;
+    }
+
+    .btn-primary-large:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Landed Result Banner */
+    .landed-banner {
+      margin-top: 1.25rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--gold-border);
+      background: var(--gold-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .landed-meta {
+      text-align: left;
+    }
+
+    .landed-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.25rem;
+    }
+
+    .landed-badge.email { background: var(--email-primary); color: #fff; }
+    .landed-badge.academic { background: var(--acad-primary); color: #fff; }
+
+    .landed-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       STAGE 2: SPLIT-SCREEN SEQUENCE RECONSTRUCTION ARENA
+       ========================================================================== */
+    .arena-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .btn-back-wheel {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-mid);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-back-wheel:hover {
+      background: var(--bg-subtle);
+    }
+
+    .arena-task-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .arena-task-pill.email {
+      background: var(--email-bg);
+      color: var(--email-text);
+      border: 1px solid var(--email-border);
+    }
+
+    .arena-task-pill.academic {
+      background: var(--acad-bg);
+      color: var(--acad-text);
+      border: 1px solid var(--acad-border);
+    }
+
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .arena-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .panel-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+    }
+
+    .panel-body {
+      padding: 1.15rem;
+    }
+
+    /* Prompt Box Styling */
+    .prompt-headline {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+    }
+
+    .email-meta-box {
+      background: var(--email-bg);
+      border: 1px solid var(--email-border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.8rem;
+      color: var(--email-text);
+    }
+
+    .email-meta-row {
+      margin-bottom: 0.25rem;
+    }
+
+    .prompt-scenario-text {
+      font-size: 0.86rem;
+      color: var(--text-body);
+      background: var(--bg-subtle);
+      padding: 0.8rem;
+      border-radius: 10px;
+      border-left: 3px solid var(--email-primary);
+      margin-bottom: 0.8rem;
+    }
+
+    .prompt-bullets {
+      padding-left: 1.15rem;
+      font-size: 0.83rem;
+      color: var(--text-body);
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-bullets li {
+      margin-bottom: 0.3rem;
+    }
+
+    .disc-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.83rem;
+      color: var(--text-body);
+    }
+
+    .disc-author {
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: var(--acad-text);
+      margin-bottom: 0.2rem;
+    }
+
+    /* Live Task Moves Blueprint */
+    .blueprint-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border-mid);
+    }
+
+    .blueprint-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+    }
+
+    .blueprint-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-body);
+    }
+
+    .btn-hint {
+      appearance: none;
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-hint:hover {
+      transform: translateY(-1px);
+    }
+
+    .moves-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .move-slot {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 9px;
+      font-size: 0.81rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      transition: all 0.22s ease;
+    }
+
+    .move-slot.next-target {
+      border-color: var(--gold-primary);
+      background: #fffbeb;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .move-slot.hint-glow {
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+      background: var(--gold-light);
+    }
+
+    .move-slot.done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .move-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-mid);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .move-slot.done .move-num {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    /* Right Column: Assembled Response + Scrambled Blocks */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .assembled-zone {
+      min-height: 165px;
+      background: #ffffff;
+      border: 2px dashed var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .assembled-zone.has-items {
+      border-style: solid;
+      border-color: var(--border-light);
+      background: #fcfdfd;
+    }
+
+    .assembled-placeholder {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 1.25rem;
+    }
+
+    .placed-sentence {
+      background: #ffffff;
+      border: 1px solid var(--success-border);
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 0.68rem 0.9rem;
+      font-size: 0.93rem;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+      animation: slideDownFade 0.25s ease-out;
+    }
+
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .placed-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      margin-right: 0.45rem;
+      vertical-align: middle;
+    }
+
+    /* Coach Feedback Toast Banner */
+    .coach-feedback {
+      border-radius: 11px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      transition: all 0.2s ease;
+    }
+
+    .coach-feedback.neutral {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--text-body);
+    }
+
+    .coach-feedback.affirm {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .coach-feedback.nudge {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+    }
+
+    /* Scrambled Sentence Cards */
+    .scrambled-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .block-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border-mid);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-family: inherit;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .block-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--acad-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .block-card.hint-highlight {
+      border-color: var(--gold-primary);
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+
+    .block-card.shake {
+      animation: gentleShake 0.36s ease;
+      border-color: #f97316;
+      background: #fff7ed;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .block-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text-body);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    /* ==========================================================================
+       POST-ROUND "CHERRY ON TOP" COACH DEBRIEF MODAL
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      background: #ffffff;
+      border-radius: 20px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .debrief-banner {
+      background: linear-gradient(135deg, #065f46 0%, #0d9488 55%, #4f46e5 100%);
+      color: #ffffff;
+      padding: 1.5rem 1.75rem;
+      text-align: center;
+    }
+
+    .debrief-trophy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      margin-bottom: 0.65rem;
+    }
+
+    .debrief-banner h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .debrief-banner p {
+      font-size: 0.9rem;
+      color: #e0f2fe;
+    }
+
+    .debrief-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      padding: 1.15rem 1.75rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      text-align: center;
+    }
+
+    .metric-box {
+      background: #ffffff;
+      padding: 0.65rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .metric-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    .metric-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .debrief-body {
+      padding: 1.4rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .debrief-section {
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      border: 1px solid var(--border-light);
+    }
+
+    .debrief-section.cohesion {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .debrief-section.exam-tip {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .debrief-section h3 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .debrief-section.cohesion h3 { color: #115e59; }
+    .debrief-section.exam-tip h3 { color: #92400e; }
+
+    .debrief-list {
+      padding-left: 1.15rem;
+      font-size: 0.86rem;
+      color: var(--text-body);
+    }
+
+    .debrief-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    /* Confidence Self-Reflection Check-in */
+    .reflection-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    .reflection-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .reflection-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-reflect {
+      appearance: none;
+      background: #ffffff;
+      border: 1.5px solid var(--border-mid);
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reflect:hover {
+      border-color: var(--acad-primary);
+    }
+
+    .btn-reflect.selected {
+      background: var(--acad-bg);
+      border-color: var(--acad-primary);
+      color: var(--acad-text);
+      font-weight: 700;
+    }
+
+    .debrief-footer {
+      padding: 1rem 1.75rem 1.4rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP GAMIFICATION & CONFIDENCE HEADER
+       ======================================================================== -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">TOEFL Writing Architect</div>
+          <div class="brand-sub">Spin &amp; Sequence Confidence Trainer</div>
+        </div>
+      </div>
+
+      <!-- Confidence Level & XP Bar -->
+      <div class="rank-widget" aria-label="Confidence Rank Progress">
+        <div class="rank-top">
+          <span class="rank-label" id="rank-label">Level 1: Structure Apprentice</span>
+          <span class="xp-numbers" id="xp-numbers">0 / 250 XP</span>
+        </div>
+        <div class="xp-track">
+          <div class="xp-fill" id="xp-fill"></div>
+        </div>
+      </div>
+
+      <!-- Live Streak, Mastery & Sound Toggle -->
+      <div class="hud-stats">
+        <div class="stat-chip" id="streak-chip" title="Consecutive right-order placements">
+          <span>Streak:</span>
+          <span id="streak-val">0</span>
+        </div>
+        <div class="stat-chip" title="Prompts completed out of 10">
+          <span>Mastered:</span>
+          <span id="mastered-val">0 / 10</span>
+        </div>
+        <button class="btn-hud" id="btn-sound" onclick="toggleSound()" aria-label="Toggle sound effects">
+          <span id="sound-icon">Sound: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- STAGE 1: 10-SLOT SPINNING WHEEL HUB -->
+    <section id="wheel-stage" class="wheel-stage" aria-label="Prompt Spinning Wheel">
+      <div class="wheel-wrapper">
+        <!-- Pointer Needle -->
+        <div class="wheel-pointer" id="wheel-pointer" aria-hidden="true">
+          <svg width="34" height="42" viewBox="0 0 34 42" fill="none">
+            <path d="M17 41L3 13C3 6.37258 9.26801 1 17 1C24.732 1 31 6.37258 31 13L17 41Z" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="17" cy="13" r="5" fill="#ffffff"/>
+          </svg>
+        </div>
+
+        <!-- Rotating 10-Wedge SVG Wheel -->
+        <div class="wheel-rotator" id="wheel-rotator">
+          <svg id="wheel-svg" viewBox="-210 -210 420 420" aria-label="10-Prompt Challenge Wheel"></svg>
+        </div>
+
+        <!-- Center Spin Trigger -->
+        <button class="btn-spin-center" id="btn-spin-center" onclick="spinWheel()">
+          <span>SPIN</span>
+        </button>
+      </div>
+
+      <div class="wheel-info-panel">
+        <h1>Build Your Exam Instincts, One Block at a Time</h1>
+        <p>
+          Spin the 10-challenge wheel to draw either a <strong>2026 Write an Email</strong> scenario or an <strong>Academic Discussion</strong> post. Reconstruct the high-scoring response in logical order—with zero harsh penalties and instant structural coaching.
+        </p>
+
+        <div class="legend-grid">
+          <div class="legend-card email">
+            <h3>5 Write an Email Tasks (E1–E5)</h3>
+            <span>7-minute format • Salutation, context, 3 prompt bullets, polite closing.</span>
+          </div>
+          <div class="legend-card academic">
+            <h3>5 Academic Discussions (A1–A5)</h3>
+            <span>10-minute format • Stance, peer engagement, original example, rebuttal.</span>
+          </div>
+        </div>
+
+        <div class="wheel-cta-row">
+          <button class="btn-primary-large" id="btn-spin-main" onclick="spinWheel()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+            </svg>
+            Spin the Challenge Wheel
+          </button>
+        </div>
+
+        <!-- Landed Prompt Reveal Banner -->
+        <div class="landed-banner view-hidden" id="landed-banner">
+          <div class="landed-meta">
+            <span class="landed-badge email" id="landed-badge">WRITE AN EMAIL • 7 MIN</span>
+            <div class="landed-title" id="landed-title">Professor Henderson — Research Inquiry</div>
+          </div>
+          <button class="btn-primary-large" style="padding: 0.65rem 1.15rem; font-size: 0.88rem;" onclick="enterArena()">
+            Start Sequencing &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: SPLIT-SCREEN SEQUENCE RECONSTRUCTION ARENA -->
+    <section id="arena-stage" class="view-hidden" aria-label="Sequence Reconstruction Arena">
+      <div class="arena-topbar">
+        <button class="btn-back-wheel" onclick="returnToWheel()">
+          &larr; Back to Wheel
+        </button>
+        <span class="arena-task-pill email" id="arena-task-pill">Write an Email • 7 Minutes</span>
+      </div>
+
+      <div class="arena-grid">
+        <!-- Left Column: Prompt + Live Task Moves Blueprint -->
+        <aside class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">Task Prompt &amp; Moves Blueprint</span>
+          </div>
+          <div class="panel-body">
+            <h2 class="prompt-headline" id="arena-prompt-title">Prompt Title</h2>
+            <div id="arena-prompt-body"></div>
+
+            <div class="blueprint-section">
+              <div class="blueprint-top">
+                <span class="blueprint-label">Task Moves Blueprint</span>
+                <button class="btn-hint" onclick="triggerBlueprintHint()">
+                  Coach's Blueprint Peek
+                </button>
+              </div>
+              <ul class="moves-list" id="moves-list"></ul>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Assembled Response + Scrambled Sentence Blocks -->
+        <div class="right-stack">
+          <!-- Assembled Area -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Assembled Band-5 Response</span>
+              <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);" id="assembly-counter">0 / 6 Placed</span>
+            </div>
+            <div class="panel-body">
+              <div class="assembled-zone" id="assembled-zone">
+                <div class="assembled-placeholder">
+                  Click the <strong>opening sentence block</strong> below to begin assembling the response in logical order.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coach Live Feedback Strip -->
+          <div class="coach-feedback neutral" id="coach-feedback">
+            <span style="font-weight: 800;">Coach:</span>
+            <span id="coach-feedback-text">Look at Move 1 in the blueprint on the left, then click the matching sentence block below.</span>
+          </div>
+
+          <!-- Scrambled Blocks Pool -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Scrambled Sentence Blocks (Click Next in Sequence)</span>
+            </div>
+            <div class="panel-body">
+              <div class="scrambled-grid" id="scrambled-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       POST-ROUND "CHERRY ON TOP" COACH DEBRIEF MODAL
+       ======================================================================== -->
+  <div class="modal-overlay" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-heading">
+    <div class="debrief-card">
+      <div class="debrief-banner">
+        <div class="debrief-trophy" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.3">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </div>
+        <h2 id="debrief-heading">Architecture Mastered!</h2>
+        <p id="debrief-subtitle">Every structural move locked into place cleanly.</p>
+      </div>
+
+      <div class="debrief-metrics">
+        <div class="metric-box">
+          <div class="metric-val" id="debrief-accuracy">100%</div>
+          <div class="metric-lbl">Sequence Accuracy</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="debrief-streak">6</div>
+          <div class="metric-lbl">Best Streak</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="debrief-xp">+120 XP</div>
+          <div class="metric-lbl">Round XP Earned</div>
+        </div>
+      </div>
+
+      <div class="debrief-body">
+        <div class="debrief-section cohesion">
+          <h3>Cohesion &amp; Flow Reflection</h3>
+          <ul class="debrief-list" id="debrief-cohesion-list"></ul>
+        </div>
+
+        <div class="debrief-section exam-tip">
+          <h3>Tomorrow's Exam-Day Actionable Tip</h3>
+          <p style="font-size: 0.87rem; color: var(--text-body);" id="debrief-exam-tip"></p>
+        </div>
+
+        <div class="reflection-box">
+          <div class="reflection-title">Quick Confidence Check-In: How solid does this pattern feel for tomorrow?</div>
+          <div class="reflection-options" id="reflection-options">
+            <button class="btn-reflect" onclick="selectReflection(this, 'Ready to crush it!')">Ready to crush it!</button>
+            <button class="btn-reflect" onclick="selectReflection(this, 'Getting much clearer')">Getting much clearer</button>
+            <button class="btn-reflect" onclick="selectReflection(this, 'Will spin this one again later')">Will spin this one again later</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="debrief-footer">
+        <button class="btn-primary-large" onclick="closeDebriefAndSpinNext()">
+          Spin Next Challenge &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       AUTHENTIC TOEFL 2026 CONTENT BANK & ENGINE
+       ======================================================================== -->
+  <script>
+    const PROMPTS_BANK = [
+      // E1: Academic / Research (Professor Henderson)
+      {
+        id: "E1",
+        code: "E1",
+        shortLabel: "Research Lab",
+        type: "email",
+        title: "Summer Research Assistant Inquiry — Prof. Henderson",
+        recipient: "Prof. Henderson (Environmental Chemistry)",
+        subject: "Inquiry Regarding Summer Research Assistant Position",
+        scenario: "In class yesterday, Professor Henderson announced an opening for a summer undergraduate research assistant studying local river water quality. You are interested in applying and want to discuss your qualifications.",
+        bullets: [
+          "Reference the class announcement and express your interest in the position.",
+          "Explain your relevant Chemistry lab background and qualifications.",
+          "Ask to schedule a brief meeting during office hours to discuss the role."
+        ],
+        blocks: [
+          {
+            move: "Move 1: Salutation & Class Reference",
+            text: "Dear Professor Henderson, I am writing to express my strong interest in the summer undergraduate research assistant position on the local water quality project that you announced in yesterday's lecture.",
+            nudge: "Start with a respectful greeting and immediately remind the professor which class announcement you are referring to."
+          },
+          {
+            move: "Move 2: Academic & Lab Qualifications",
+            text: "Having completed both Analytical Chemistry and Environmental Lab Methods this year, I have hands-on experience running spectrophotometer tests and maintaining accurate field sampling logs.",
+            nudge: "Before asking for a meeting, prove you are qualified by sharing your Chemistry lab experience."
+          },
+          {
+            move: "Move 3: Personal Motivation Link",
+            text: "Contributing to your team's regional watershed study would directly support my goal of pursuing graduate research in environmental science.",
+            nudge: "Connect your technical lab skills to your academic motivation before requesting an appointment."
+          },
+          {
+            move: "Move 4: Office Hours Meeting Request",
+            text: "Would it be possible for me to stop by your office hours this Thursday afternoon to discuss the project and share my resume in person?",
+            nudge: "Now that you've established interest and qualifications, politely ask to meet during office hours."
+          },
+          {
+            move: "Move 5: Flexible Scheduling Hedge",
+            text: "If Thursday does not work with your schedule, I would be happy to meet at any other time that is convenient for you.",
+            nudge: "Follow your primary meeting request with polite flexibility so the professor isn't boxed into one slot."
+          },
+          {
+            move: "Move 6: Grateful Sign-Off",
+            text: "Thank you very much for your time and consideration, and I look forward to hearing from you. Best regards, Elena Rostova",
+            nudge: "Close the email with formal gratitude and your full signature."
+          }
+        ],
+        cohesionNotes: [
+          "Move 1 anchors the shared context ('yesterday's lecture') so the professor immediately recognizes the sender.",
+          "Move 2 uses a participial opener ('Having completed...') to pack lab credentials cleanly without choppy sentences.",
+          "Move 4 & 5 pair a specific meeting time ('Thursday afternoon') with a polite backup option ('If Thursday does not work...')."
+        ],
+        examTip: "The 7-Minute Email Plan: Spend 1 minute checking the recipient's status (Professor vs. Peer) and mapping your 3 bullets, 5 minutes typing clean paragraphs, and 1 minute verifying that every bullet has a concrete detail."
+      },
+
+      // A1: College Sports (Dr. Alvarez)
+      {
+        id: "A1",
+        code: "A1",
+        shortLabel: "College Sports",
+        type: "academic",
+        title: "Paying College Athletes — Sports Economics",
+        professor: {
+          name: "Dr. Alvarez",
+          text: "Universities generate millions of dollars from televised college sports, yet student-athletes traditionally receive only tuition scholarships rather than salaries. Should college athletes receive direct financial compensation beyond scholarships?"
+        },
+        students: [
+          {
+            name: "Lena",
+            text: "I believe athletes deserve direct pay. Training and traveling take up 30 to 40 hours a week, leaving them no time for a part-time job while universities profit from ticket sales."
+          },
+          {
+            name: "Sam",
+            text: "Paying athletes would ruin the spirit of amateur college sports and force universities to cut funding for smaller, non-revenue sports like swimming or track."
+          }
+        ],
+        blocks: [
+          {
+            move: "Move 1: Concessive Opener & Clear Stance",
+            text: "While I understand Sam's concern about protecting smaller athletic programs, I strongly agree with Lena that college athletes should receive direct financial compensation.",
+            nudge: "Open by acknowledging the debate and staking a clear position answering Dr. Alvarez's question."
+          },
+          {
+            move: "Move 2: Extend Peer's Point with New Angle",
+            text: "Beyond the intense weekly schedule Lena mentioned, universities actively profit from athletes' names and likenesses through merchandise and broadcast deals.",
+            nudge: "Build directly on Lena's time-commitment point by adding a fresh economic dimension."
+          },
+          {
+            move: "Move 3: Fairness & Career Risk Reasoning",
+            text: "It is fundamentally unfair for institutions to earn massive revenues while the students risking career-ending injuries struggle to afford basic living expenses.",
+            nudge: "Deepen your argument by explaining the financial and physical risk borne by student-athletes."
+          },
+          {
+            move: "Move 4: Concrete Real-World Illustration",
+            text: "For example, a star basketball player from a low-income family may help sell out an arena every weekend yet still lack money to fly home during holidays.",
+            nudge: "Illustrate your fairness principle with a vivid, concrete student scenario before rebutting Sam."
+          },
+          {
+            move: "Move 5: Rebuttal to Opposing Classmate",
+            text: "As for Sam's worry about budget cuts, universities could easily fund athlete stipends by capping excessive coaching salaries and administrative bonuses rather than eliminating minor sports.",
+            nudge: "Address Sam's counterargument directly by proposing a practical funding mechanism."
+          },
+          {
+            move: "Move 6: Synthesizing Conclusion",
+            text: "Therefore, sharing a fair percentage of athletic revenue respects both the hard work and the financial reality of modern student-athletes.",
+            nudge: "Wrap up with a concise concluding sentence starting with 'Therefore,' that reinforces your thesis."
+          }
+        ],
+        cohesionNotes: [
+          "Move 1 engages both classmates in the very first sentence ('While I understand Sam's concern..., I strongly agree with Lena...').",
+          "Move 2 uses 'Beyond the intense weekly schedule Lena mentioned' to bridge smoothly from Lena's post to a new idea.",
+          "Move 5 pivots to Sam's objection using 'As for Sam's worry about...' and offers a concrete budget solution."
+        ],
+        examTip: "In Academic Discussion, never copy phrases word-for-word from the prompt. Paraphrase ('tuition scholarships' -> 'athletic stipends / sharing revenue') and name both classmates to demonstrate active seminar synthesis."
+      },
+
+      // E2: Campus / Club Funding (Dean Ramirez)
+      {
+        id: "E2",
+        code: "E2",
+        shortLabel: "Club Funding",
+        type: "email",
+        title: "Debate Team Tournament Funding — Dean Ramirez",
+        recipient: "Dean Ramirez (Office of Student Affairs)",
+        subject: "Funding Request for Regional Intercollegiate Debate Tournament",
+        scenario: "You are the treasurer of the university Debate Society. Your team has qualified for the Regional Intercollegiate Debate Tournament next month, and you need supplemental travel funding from Student Affairs before the March 20 registration deadline.",
+        bullets: [
+          "Describe the tournament and explain why participating is important for the university.",
+          "Provide a clear breakdown of the estimated travel and registration costs.",
+          "Request funding approval before the March 20 registration deadline."
+        ],
+        blocks: [
+          {
+            move: "Move 1: Salutation & Purpose",
+            text: "Dear Dean Ramirez, As treasurer of the University Debate Society, I am writing to request supplemental travel funding for our team to compete in next month's Regional Intercollegiate Debate Tournament.",
+            nudge: "Identify your leadership role and state the exact purpose of your funding request right away."
+          },
+          {
+            move: "Move 2: Institutional Value & Prestige",
+            text: "Because over forty top universities attend this championship, our participation will showcase our school's academic excellence and build valuable networking ties for our students.",
+            nudge: "Before listing numbers, explain why sending the team benefits the university (Bullet 1)."
+          },
+          {
+            move: "Move 3: Itemized Cost Breakdown",
+            text: "We have already raised half of our expenses through campus fundraisers, so we are requesting $650 to cover the remaining $300 registration fee and $350 for shared van transportation.",
+            nudge: "Provide the clear cost breakdown required by Bullet 2, noting any funds the club already raised."
+          },
+          {
+            move: "Move 4: Urgent Deadline Request",
+            text: "Since tournament organizers require final payment by March 20, would it be possible for your office to review and approve this request by next Wednesday?",
+            nudge: "Highlight the March 20 deadline and politely ask for timely approval (Bullet 3)."
+          },
+          {
+            move: "Move 5: Supporting Documentation Offer",
+            text: "I have attached our itemized budget sheet and official invitation letter for your review, and I am glad to answer any questions.",
+            nudge: "Offer supporting documents and availability to make approval effortless for the Dean."
+          },
+          {
+            move: "Move 6: Formal Closing",
+            text: "Thank you very much for your continued support of student organizations. Sincerely, Marcus Vance",
+            nudge: "Close with appreciation for student-life support and a formal sign-off."
+          }
+        ],
+        cohesionNotes: [
+          "Move 1 establishes ethos immediately with 'As treasurer of the University Debate Society...'.",
+          "Move 3 shows fiscal responsibility ('already raised half of our expenses') before stating the exact $650 figure.",
+          "Move 4 uses 'Since tournament organizers require...' to justify the urgent review date politely."
+        ],
+        examTip: "Whenever an email prompt mentions a specific date or number (like 'March 20'), include it explicitly in your request sentence—automated and human raters check for prompt-specific details."
+      },
+
+      // A2: Remote Work & Cities (Dr. Chen)
+      {
+        id: "A2",
+        code: "A2",
+        shortLabel: "Remote Work",
+        type: "academic",
+        title: "Remote Work & Local Economies — Urban Studies",
+        professor: {
+          name: "Dr. Chen",
+          text: "Since remote and hybrid work became widespread, fewer employees commute into downtown business districts every day. Overall, has the shift to remote work benefited local communities or harmed urban economies?"
+        },
+        students: [
+          {
+            name: "Priya",
+            text: "Remote work has revitalized residential neighborhoods! People spend money at local cafes, gyms, and grocery stores near their homes instead of wasting hours commuting."
+          },
+          {
+            name: "Marcus",
+            text: "Downtown economies are suffering badly. Empty office towers mean lower tax revenues for cities and fewer customers for downtown restaurants and public transit systems."
+          }
+        ],
+        blocks: [
+          {
+            move: "Move 1: Balanced Opener & Thesis",
+            text: "Although Marcus raises valid concerns about downtown tax revenues, I agree with Priya that the shift toward remote work has ultimately benefited local communities.",
+            nudge: "Acknowledge Marcus's urban-economy point while siding clearly with Priya's community-benefit stance."
+          },
+          {
+            move: "Move 2: Extend Priya's Economic Redistribution Idea",
+            text: "Rather than destroying economic activity, remote work simply redistributes spending from a few crowded commercial centers to dozens of residential neighborhoods.",
+            nudge: "Reframe Marcus's 'loss' as a healthier 'redistribution' of local spending."
+          },
+          {
+            move: "Move 3: Civic & Family Time Benefit",
+            text: "Moreover, eliminating exhausting daily commutes gives workers extra hours to volunteer locally, support neighborhood schools, and participate in civic life.",
+            nudge: "Add a non-financial social benefit (time and civic engagement) to strengthen Priya's argument."
+          },
+          {
+            move: "Move 4: Concrete Neighborhood Illustration",
+            text: "In my own suburb, for instance, three independent bakeries and a coworking hub have opened on Main Street since remote schedules became common.",
+            nudge: "Back up your claim with a concrete, realistic community example."
+          },
+          {
+            move: "Move 5: Constructive Solution for Downtowns",
+            text: "As for the empty office buildings Marcus mentioned, cities can adapt by converting surplus commercial space into affordable apartments, which will naturally bring permanent residents back downtown.",
+            nudge: "Show how cities can turn Marcus's empty-office problem into a housing solution."
+          },
+          {
+            move: "Move 6: Forward-Looking Conclusion",
+            text: "In the long run, this balanced distribution of work and housing creates healthier, more resilient cities for everyone.",
+            nudge: "Conclude with a broad, optimistic synthesis tying suburbs and downtowns together."
+          }
+        ],
+        cohesionNotes: [
+          "Move 2 uses 'Rather than destroying..., remote work simply redistributes...' to neutralize Marcus's core premise.",
+          "Move 4 grounds the argument with 'In my own suburb, for instance,'—a great technique when you need a quick, believable example.",
+          "Move 5 links back to Marcus ('As for the empty office buildings...') and proposes adaptive reuse."
+        ],
+        examTip: "If you don't know real statistics during the 10-minute discussion task, use a grounded personal or local observation ('In my own community, for instance...')—TOEFL rubrics value concrete specificity just as highly as national data."
+      },
+
+      // E3: Polite Refusal / Committee (Dean Whitfield)
+      {
+        id: "E3",
+        code: "E3",
+        shortLabel: "Polite Refusal",
+        type: "email",
+        title: "Sustainability Committee Invitation — Dean Whitfield",
+        recipient: "Dean Whitfield (Office of Campus Sustainability)",
+        subject: "Re: Invitation to Join University Sustainability Committee",
+        scenario: "Dean Whitfield invited you to serve as a student representative on the University Sustainability Committee, which meets every Tuesday afternoon. Because of your heavy lab schedule and senior capstone thesis this semester, you must decline, though you would love to help with a single campus event.",
+        bullets: [
+          "Thank Dean Whitfield for the honor of the invitation.",
+          "Politely decline the position and explain your scheduling conflict this semester.",
+          "Offer an alternative way you can contribute to a single sustainability event."
+        ],
+        blocks: [
+          {
+            move: "Move 1: Salutation & Warm Gratitude",
+            text: "Dear Dean Whitfield, Thank you very much for inviting me to serve as a student representative on the University Sustainability Committee this semester.",
+            nudge: "Open with genuine appreciation for being selected before delivering any refusal (Bullet 1)."
+          },
+          {
+            move: "Move 2: Expression of Honor & Enthusiasm",
+            text: "I deeply admire the committee's campus recycling initiatives and feel truly honored that you thought of me for this leadership role.",
+            nudge: "Reinforce your respect for the committee's work so the upcoming refusal feels warm and sincere."
+          },
+          {
+            move: "Move 3: Polite Refusal & Academic Conflict",
+            text: "Unfortunately, I must regretfully decline the seat because my required senior thesis seminar and weekly chemistry labs conflict directly with your Tuesday afternoon meetings.",
+            nudge: "Deliver the polite refusal ('regretfully decline') paired with a clear, unavoidable academic reason (Bullet 2)."
+          },
+          {
+            move: "Move 4: Alternative Single-Event Contribution",
+            text: "However, I would still love to support your mission by volunteering to help organize or promote next month's Campus Earth Day Fair.",
+            nudge: "Pivot with 'However,' to propose a concrete, single-event way you can still help (Bullet 3)."
+          },
+          {
+            move: "Move 5: Re-Application / Future Availability",
+            text: "If a student seat opens up next fall when my course schedule is lighter, I would be thrilled to be considered again.",
+            nudge: "Keep the door open for future collaboration before signing off."
+          },
+          {
+            move: "Move 6: Grateful Closing",
+            text: "Thank you again for your understanding and kind consideration. Warm regards, Priya Nair",
+            nudge: "Close politely, thanking the Dean for understanding."
+          }
+        ],
+        cohesionNotes: [
+          "Follows the classic 'Buffer -> Refusal -> Alternative' diplomacy pattern (Moves 1-2 buffer, Move 3 declines, Move 4 offers an alternative).",
+          "Uses 'However,' in Move 4 to shift energy immediately from what you *cannot* do to what you *can* do."
+        ],
+        examTip: "When declining an invitation in a TOEFL email, never say just 'I can't do it.' Pair 'I must regretfully decline' with an unavoidable conflict AND a positive 'However, I would be glad to...' alternative."
+      },
+
+      // A3: Space Exploration vs. Earth (Dr. Vance)
+      {
+        id: "A3",
+        code: "A3",
+        shortLabel: "Space vs. Earth",
+        type: "academic",
+        title: "Space Exploration Funding — Public Policy",
+        professor: {
+          name: "Dr. Vance",
+          text: "Governments spend billions of dollars each year on space exploration missions. Some argue these funds should be redirected to urgent problems on Earth like poverty and climate change. Should governments continue funding space exploration?"
+        },
+        students: [
+          {
+            name: "Elena",
+            text: "We should keep funding space research. Satellite technology already helps us track hurricanes, monitor deforestation, and improve global communications every day."
+          },
+          {
+            name: "David",
+            text: "Spending billions on Mars rockets while millions of people lack clean water and healthcare is morally wrong. We need to fix our own planet first."
+          }
+        ],
+        blocks: [
+          {
+            move: "Move 1: Empathetic Concession & Thesis",
+            text: "While David's concern for urgent humanitarian needs on Earth is completely understandable, I agree with Elena that governments must continue funding space exploration.",
+            nudge: "Validate David's moral concern first, then take a clear stand supporting space research."
+          },
+          {
+            move: "Move 2: Reframe False Choice (Space Helps Earth)",
+            text: "Treating space research and terrestrial problem-solving as opposites overlooks the fact that aerospace breakthroughs directly improve daily life on Earth.",
+            nudge: "Challenge David's 'either/or' framing by explaining how space tech solves terrestrial problems."
+          },
+          {
+            move: "Move 3: Extend Elena's Satellite Point",
+            text: "Beyond the weather and climate satellites Elena highlighted, space programs drive major innovations in water purification, medical imaging, and solar energy.",
+            nudge: "Build on Elena's satellite example by adding concrete spinoff technologies."
+          },
+          {
+            move: "Move 4: Specific Technological Example",
+            text: "For instance, compact water-filtration systems originally engineered for astronauts on the International Space Station are now deployed to provide clean drinking water in remote disaster zones.",
+            nudge: "Connect space engineering directly to David's 'clean water' concern with a concrete example!"
+          },
+          {
+            move: "Move 5: Budget Perspective Rebuttal",
+            text: "Moreover, space agencies typically represent less than one percent of national budgets, meaning cutting them would barely dent poverty while halting decades of scientific progress.",
+            nudge: "Address the financial trade-off directly by putting space spending in realistic budget perspective."
+          },
+          {
+            move: "Move 6: Inspiring Synthesis",
+            text: "Ultimately, investing in space exploration equips humanity with both the technology and the long-term vision needed to protect life on Earth.",
+            nudge: "Conclude by uniting space discovery with caring for our home planet."
+          }
+        ],
+        cohesionNotes: [
+          "Move 4 directly answers David's 'clean water' example using astronaut water-filtration spinoffs—an unbeatable rhetorical link.",
+          "Move 5 uses 'Moreover,' to add a quantitative budget argument ('less than one percent') that dismantles the zero-sum assumption."
+        ],
+        examTip: "When an opposing classmate brings up a specific problem (like David mentioning 'clean water'), try to use an example that directly solves *their* example. Raters love that level of coherence."
+      },
+
+      // E4: Peer / Campus Resource (Friend Sam)
+      {
+        id: "E4",
+        code: "E4",
+        shortLabel: "Bike Co-op Tip",
+        type: "email",
+        title: "Campus Bike Repair Co-op — Message to Sam",
+        recipient: "Sam (Classmate & Friend)",
+        subject: "Great Place to Fix Your Bike Brakes on Campus!",
+        scenario: "Your friend Sam mentioned yesterday that his bicycle brakes have been squeaking loudly and he is worried about paying high repair shop prices. Last week, you visited the student-run Campus Bike Co-op and fixed a flat tire there for free with help from friendly mechanics.",
+        bullets: [
+          "Describe your positive experience visiting the Campus Bike Co-op last week.",
+          "Explain why Sam should bring his bike there to fix his brakes and mention the free tools/guidance.",
+          "Suggest meeting up Thursday afternoon to go together."
+        ],
+        blocks: [
+          {
+            move: "Move 1: Friendly Peer Greeting & Hook",
+            text: "Hey Sam, After hearing you mention those squeaky bike brakes yesterday, I wanted to tell you about an awesome campus resource I discovered last week.",
+            nudge: "Use a warm, natural peer greeting ('Hey Sam,') and reference your recent conversation."
+          },
+          {
+            move: "Move 2: Personal Experience at Bike Co-op",
+            text: "I stopped by the student-run Campus Bike Co-op behind the student union to fix a flat tire, and the volunteer mechanics were super welcoming and helpful.",
+            nudge: "Share your positive experience visiting the co-op last week (Bullet 1)."
+          },
+          {
+            move: "Move 3: Why It Solves Sam's Problem",
+            text: "Instead of charging expensive shop rates, they let students use professional repair stands and tools completely for free while guiding you step-by-step through the adjustment.",
+            nudge: "Explain why it's perfect for Sam's brake issue and highlight the free tools/guidance (Bullet 2)."
+          },
+          {
+            move: "Move 4: Reassurance of Ease",
+            text: "Even though I had never patched a tire before, they walked me through it in twenty minutes and my bike rides like new now.",
+            nudge: "Add a brief reassuring detail showing that no prior mechanical skill is needed."
+          },
+          {
+            move: "Move 5: Thursday Meetup Suggestion",
+            text: "I have a free break after my afternoon lecture on Thursday—would you want to meet outside the library around 3:30 PM and walk our bikes over together?",
+            nudge: "Propose a specific Thursday afternoon time and place to go together (Bullet 3)."
+          },
+          {
+            move: "Move 6: Casual Peer Sign-Off",
+            text: "Let me know if that time works for you! Best, Jordan",
+            nudge: "Wrap up with a casual, friendly sign-off suited to a classmate."
+          }
+        ],
+        cohesionNotes: [
+          "Notice the register shift: uses 'Hey Sam,', contractions ('I'd'), and upbeat vocabulary ('awesome', 'super welcoming') to match a close friend.",
+          "Move 3 contrasts expensive off-campus shops directly with the co-op's free tools and guided mentorship."
+        ],
+        examTip: "TOEFL Email scoring heavily rewards *register control*. Writing 'To Whom It May Concern' or 'Sincerely' to a close friend sounds unnatural; match your greeting and sign-off to the relationship!"
+      },
+
+      // A4: Required Volunteer Work (Dr. Patel)
+      {
+        id: "A4",
+        code: "A4",
+        shortLabel: "Volunteer Hours",
+        type: "academic",
+        title: "Mandatory Community Service — Higher Education",
+        professor: {
+          name: "Dr. Patel",
+          text: "Some universities require every undergraduate student to complete at least 40 hours of unpaid community volunteer work before graduating. Should universities make community service a mandatory graduation requirement?"
+        },
+        students: [
+          {
+            name: "Sofia",
+            text: "Mandatory volunteering is a great idea. It builds empathy, connects students with local neighborhoods, and helps them discover career paths they might never have considered."
+          },
+          {
+            name: "Liam",
+            text: "Forcing students to volunteer defeats the whole purpose of charity, and it unfairly burdens working students who already struggle to balance classes and paid jobs."
+          }
+        ],
+        blocks: [
+          {
+            move: "Move 1: Concessive Stance Opener",
+            text: "While Sofia highlights genuine benefits of civic engagement, I agree with Liam that universities should not make unpaid volunteer hours a mandatory graduation requirement.",
+            nudge: "Acknowledge Sofia's point about civic engagement before siding clearly with Liam."
+          },
+          {
+            move: "Move 2: Extend Liam's Equity Argument",
+            text: "Beyond the scheduling strain Liam noted, unpaid mandates create an unfair financial barrier for low-income students who rely on every free hour to earn tuition and rent money.",
+            nudge: "Deepen Liam's point by explaining the financial equity impact on working students."
+          },
+          {
+            move: "Move 3: Quality of Service Reasoning",
+            text: "Furthermore, when reluctant students treat community service merely as a box to check for graduation, local nonprofits often spend more time supervising unmotivated helpers than benefiting from them.",
+            nudge: "Add a fresh angle showing how forced volunteering can actually burden community organizations."
+          },
+          {
+            move: "Move 4: Concrete Student Scenario",
+            text: "For example, a nursing student working twenty hours a week at a clinic while taking clinical labs would have to sacrifice vital study or sleep time just to log unrelated administrative hours.",
+            nudge: "Illustrate the unfair burden with a specific, relatable student example."
+          },
+          {
+            move: "Move 5: Constructive Alternative Policy",
+            text: "Instead of rigid mandates, universities can achieve Sofia's goal of building empathy by offering optional service-learning courses that award academic credit or small stipends for community projects.",
+            nudge: "Propose a better way to achieve Sofia's goal without penalizing working students."
+          },
+          {
+            move: "Move 6: Principle-Based Closing",
+            text: "In this way, students who choose to serve will bring genuine enthusiasm while working students are treated fairly.",
+            nudge: "End with a balanced closing sentence summarizing both quality and fairness."
+          }
+        ],
+        cohesionNotes: [
+          "Move 3 introduces a stakeholder nobody else mentioned ('local nonprofits'), showing sophisticated critical thinking.",
+          "Move 5 bridges back to Sofia ('achieve Sofia's goal of building empathy') by proposing credit-bearing service learning."
+        ],
+        examTip: "Proposing an 'Instead of X, institutions can offer Y' solution is one of the fastest ways to elevate an Academic Discussion post from a 4 to a 5."
+      },
+
+      // E5: IT / Urgent Equipment (Campus IT Help Desk)
+      {
+        id: "E5",
+        code: "E5",
+        shortLabel: "Loaner Laptop",
+        type: "email",
+        title: "Urgent Loaner Laptop Request — Campus IT",
+        recipient: "Campus IT Equipment Desk",
+        subject: "Urgent Request: Two-Week Loaner Laptop for Senior Data Project",
+        scenario: "Your personal laptop's motherboard suddenly failed this morning, and the repair shop says parts will take two weeks to arrive. You need to borrow a loaner laptop from the Campus IT Help Desk for two weeks to finish your final thesis data analysis, and you want to know what ID or paperwork to bring.",
+        bullets: [
+          "State that you need a loaner laptop and specify the two-week duration.",
+          "Explain why the request is urgent for your final thesis data project.",
+          "Ask what identification or paperwork is required to check out the device today."
+        ],
+        blocks: [
+          {
+            move: "Move 1: Formal Salutation & Core Request",
+            text: "Dear Campus IT Support Team, I am writing to urgently request a loaner laptop for a period of two weeks starting today.",
+            nudge: "Address the IT department politely and state both the item needed and the exact two-week duration (Bullet 1)."
+          },
+          {
+            move: "Move 2: Cause of Equipment Emergency",
+            text: "My personal computer suffered a sudden hardware failure this morning, and the repair technician confirmed that replacement parts will take fourteen days to arrive.",
+            nudge: "Briefly explain why you suddenly have no working computer for the next two weeks."
+          },
+          {
+            move: "Move 3: Academic Urgency & Thesis Impact",
+            text: "Because I must run statistical simulations and submit my final senior thesis data analysis next Friday, losing computer access right now would seriously jeopardize my graduation timeline.",
+            nudge: "Explain why the request is urgent for your final thesis project (Bullet 2)."
+          },
+          {
+            move: "Move 4: Software / Spec Note",
+            text: "A standard Windows or Mac loaner capable of running basic spreadsheet and statistical software would completely meet my needs.",
+            nudge: "Add a helpful practical detail showing you only need a standard machine."
+          },
+          {
+            move: "Move 5: Paperwork & ID Inquiry",
+            text: "Could you please let me know what student identification or equipment agreement forms I need to bring so I can pick up a laptop at your desk this afternoon?",
+            nudge: "Ask specifically what ID or paperwork is required for checkout today (Bullet 3)."
+          },
+          {
+            move: "Move 6: Grateful Sign-Off",
+            text: "Thank you very much for your prompt assistance during this crunch week. Sincerely, David Kim",
+            nudge: "Thank the IT staff for quick help and sign off formally."
+          }
+        ],
+        cohesionNotes: [
+          "Move 1 puts 'loaner laptop' and 'two weeks' in the very first sentence so busy IT staff immediately know the ticket scope.",
+          "Move 3 uses 'Because I must...' to link the thesis deadline directly to graduation stakes."
+        ],
+        examTip: "In urgent service emails (IT, maintenance, billing), keep sentences crisp and front-load key facts (duration, deadline, ID needed) so the reader can act immediately."
+      },
+
+      // A5: Right to Repair (Dr. Brooks)
+      {
+        id: "A5",
+        code: "A5",
+        shortLabel: "Right to Repair",
+        type: "academic",
+        title: "Consumer Right to Repair — Technology & Ethics",
+        professor: {
+          name: "Dr. Brooks",
+          text: "Many modern smartphones and laptops are sealed with proprietary glue or restricted software, forcing consumers to buy new devices instead of fixing broken parts. Should governments require manufacturers to make electronics easy to repair?"
+        },
+        students: [
+          {
+            name: "Maya",
+            text: "Yes! Right-to-repair laws would save consumers hundreds of dollars and drastically reduce toxic electronic waste piling up in landfills."
+          },
+          {
+            name: "Noah",
+            text: "Forcing standardized repairable designs could make devices thicker, less water-resistant, and vulnerable to safety hazards if untrained people tamper with lithium batteries."
+          }
+        ],
+        blocks: [
+          {
+            move: "Move 1: Clear Thesis Supporting Regulation",
+            text: "While Noah raises fair points about water resistance and battery safety, I strongly agree with Maya that governments should require manufacturers to design easily repairable electronics.",
+            nudge: "Acknowledge Noah's engineering points while taking a firm stance alongside Maya."
+          },
+          {
+            move: "Move 2: Extend Maya's Environmental & Cost Point",
+            text: "Beyond saving families money on premature replacements, right-to-repair rules directly combat the growing crisis of toxic electronic waste and rare-earth mining.",
+            nudge: "Expand Maya's environmental point by linking repairability to resource conservation."
+          },
+          {
+            move: "Move 3: Critique Planned Obsolescence",
+            text: "Currently, many tech companies deliberately glue batteries in place or block third-party parts simply to boost upgrade profits rather than to protect users.",
+            nudge: "Expose the commercial incentive behind unrepairable designs."
+          },
+          {
+            move: "Move 4: Concrete Everyday Illustration",
+            text: "For example, when a smartphone battery naturally loses capacity after two years, a $40 modular replacement can extend the phone's life by three more years instead of forcing an $800 purchase.",
+            nudge: "Provide a concrete cost-and-lifespan example comparing a simple battery swap vs. buying a new phone."
+          },
+          {
+            move: "Move 5: Rebuttal to Noah's Engineering & Safety Worry",
+            text: "As for Noah's concern about sleek design and battery safety, several modular laptop makers have already proved that devices can remain slim and safe while using standard screws and clear repair guides.",
+            nudge: "Rebut Noah by pointing out that existing modular devices already solve both safety and sleekness."
+          },
+          {
+            move: "Move 6: Concluding Synthesis",
+            text: "Therefore, sensible repairability standards empower consumers and protect the planet without sacrificing modern product quality.",
+            nudge: "Conclude cleanly by summarizing how consumer empowerment, sustainability, and quality coexist."
+          }
+        ],
+        cohesionNotes: [
+          "Move 4 uses concrete numbers ('$40 modular replacement' vs. '$800 purchase') to make the consumer benefit unmistakable.",
+          "Move 5 directly answers both parts of Noah's objection ('sleek design and battery safety') using real market proof."
+        ],
+        examTip: "Notice the universal 6-move Academic Discussion rhythm across all 5 prompts: (1) Concede + Thesis -> (2) Extend Peer A -> (3) Deepen Logic -> (4) Concrete Example -> (5) Rebut Peer B -> (6) Synthesis. You can use this exact skeleton tomorrow!"
+      }
+    ];
+
+    /* ==========================================================================
+       APPLICATION STATE & AUDIO SYNTHESIZER (Zero External Files)
+       ========================================================================== */
+    const state = {
+      xp: 0,
+      streak: 0,
+      bestRoundStreak: 0,
+      completedIds: new Set(),
+      reflections: {},
+      soundEnabled: true,
+      currentRotation: 0,
+      isSpinning: false,
+      selectedPromptIndex: null,
+      // Active Round State
+      activePrompt: null,
+      nextExpectedIndex: 0,
+      scrambledPool: [],
+      attempts: 0,
+      correctClicks: 0,
+      roundXp: 0
+    };
+
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type = "sine", duration = 0.14, gainVal = 0.08, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    function playTickSound() {
+      playTone(620, "triangle", 0.04, 0.04);
+    }
+
+    function playCorrectSound(streak) {
+      const base = Math.min(520 + streak * 35, 880);
+      playTone(base, "sine", 0.16, 0.09, 0);
+      playTone(base * 1.25, "sine", 0.22, 0.09, 0.08);
+    }
+
+    function playNudgeSound() {
+      playTone(240, "triangle", 0.18, 0.06, 0);
+    }
+
+    function playVictoryFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        playTone(f, "sine", 0.28, 0.09, idx * 0.09);
+      });
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("sound-icon").textContent = state.soundEnabled ? "Sound: ON" : "Sound: OFF";
+    }
+
+    /* ==========================================================================
+       GAMIFICATION HUD & RANK PROGRESSION
+       ========================================================================== */
+    const RANKS = [
+      { minXp: 0, maxXp: 250, title: "Level 1: Structure Apprentice" },
+      { minXp: 250, maxXp: 550, title: "Level 2: Flow Tactician" },
+      { minXp: 550, maxXp: 900, title: "Level 3: Coherence Master" },
+      { minXp: 900, maxXp: 1500, title: "Level 4: TOEFL Ready Architect" }
+    ];
+
+    function updateHud() {
+      const rank = RANKS.find((r) => state.xp >= r.minXp && state.xp < r.maxXp) || RANKS[RANKS.length - 1];
+      const progressPct = Math.min(100, Math.round(((state.xp - rank.minXp) / (rank.maxXp - rank.minXp)) * 100));
+
+      document.getElementById("rank-label").textContent = rank.title;
+      document.getElementById("xp-numbers").textContent = `${state.xp} XP`;
+      document.getElementById("xp-fill").style.width = `${Math.max(8, progressPct)}%`;
+
+      document.getElementById("streak-val").textContent = state.streak;
+      document.getElementById("streak-chip").classList.toggle("streak-hot", state.streak >= 3);
+      document.getElementById("mastered-val").textContent = `${state.completedIds.size} / 10`;
+    }
+
+    /* ==========================================================================
+       10-SLOT SVG WHEEL RENDERER & SPIN PHYSICS
+       ========================================================================== */
+    function renderWheelSvg() {
+      const svg = document.getElementById("wheel-svg");
+      const total = PROMPTS_BANK.length; // 10 wedges
+      const sliceDeg = 360 / total;      // 36 deg per wedge
+      const radius = 198;
+
+      let markup = "";
+      PROMPTS_BANK.forEach((item, i) => {
+        // Start at -90deg (top) minus half a slice so wedge 0 centers neatly at top when rotation=0
+        const startDeg = -90 - sliceDeg / 2 + i * sliceDeg;
+        const endDeg = startDeg + sliceDeg;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = (endDeg * Math.PI) / 180;
+
+        const x1 = radius * Math.cos(startRad);
+        const y1 = radius * Math.sin(startRad);
+        const x2 = radius * Math.cos(endRad);
+        const y2 = radius * Math.sin(endRad);
+
+        const isEmail = item.type === "email";
+        const isDone = state.completedIds.has(item.id);
+        const fill = isEmail
+          ? i % 4 === 0 ? "#0d9488" : "#0f766e"
+          : i % 4 === 1 ? "#4f46e5" : "#4338ca";
+
+        markup += `
+          <path d="M 0 0 L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+                fill="${fill}" stroke="#ffffff" stroke-width="2.2" />
+        `;
+
+        // Label rotated along wedge center angle
+        const midDeg = startDeg + sliceDeg / 2;
+        const labelDist = 132;
+        const midRad = (midDeg * Math.PI) / 180;
+        const lx = labelDist * Math.cos(midRad);
+        const ly = labelDist * Math.sin(midRad);
+
+        // Keep text upright/readable along radial spoke
+        const textRot = midDeg > 90 && midDeg < 270 ? midDeg + 180 : midDeg;
+        const badgeText = isDone ? `${item.code} ✓` : item.code;
+
+        markup += `
+          <g transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${textRot.toFixed(1)})">
+            <text y="-5" text-anchor="middle" fill="${isDone ? "#fde68a" : "#ffffff"}" font-family="Inter, sans-serif" font-size="11.5" font-weight="800">
+              ${badgeText}
+            </text>
+            <text y="9" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600">
+              ${item.shortLabel}
+            </text>
+          </g>
+        `;
+      });
+
+      // Decorative inner ring
+      markup += `<circle cx="0" cy="0" r="54" fill="#ffffff" opacity="0.18" />`;
+      svg.innerHTML = markup;
+    }
+
+    function spinWheel() {
+      if (state.isSpinning) return;
+      state.isSpinning = true;
+      getAudioCtx();
+
+      document.getElementById("btn-spin-center").disabled = true;
+      document.getElementById("btn-spin-main").disabled = true;
+      document.getElementById("landed-banner").classList.add("view-hidden");
+
+      // Smart target selection: prioritize uncompleted prompts so student covers fresh material
+      const uncompletedIndices = PROMPTS_BANK.map((_, idx) => idx).filter(
+        (idx) => !state.completedIds.has(PROMPTS_BANK[idx].id)
+      );
+      const pool = uncompletedIndices.length > 0 ? uncompletedIndices : PROMPTS_BANK.map((_, idx) => idx);
+      const targetIndex = pool[Math.floor(Math.random() * pool.length)];
+      state.selectedPromptIndex = targetIndex;
+
+      // Each wedge is 36deg. Wedge `targetIndex` is centered at `targetIndex * 36` deg clockwise from top.
+      // To bring it to the top pointer (0 deg mod 360), wheel rotation mod 360 must equal `(360 - targetIndex * 36) % 360`.
+      const sliceDeg = 36;
+      const desiredMod = (360 - targetIndex * sliceDeg) % 360;
+      const currentMod = ((state.currentRotation % 360) + 360) % 360;
+      let delta = desiredMod - currentMod;
+      if (delta <= 0) delta += 360;
+
+      // Add 5 full rotations + subtle natural offset inside wedge (+/- 8 deg)
+      const jitter = Math.floor(Math.random() * 14) - 7;
+      const totalSpin = 360 * 5 + delta + jitter;
+      state.currentRotation += totalSpin;
+
+      const rotator = document.getElementById("wheel-rotator");
+      rotator.style.transform = `rotate(${state.currentRotation}deg)`;
+
+      // Pointer tick sound & animation simulation during spin
+      const pointer = document.getElementById("wheel-pointer");
+      let ticks = 0;
+      const maxTicks = 28;
+      const tickTimer = setInterval(() => {
+        ticks++;
+        playTickSound();
+        pointer.classList.add("tick");
+        setTimeout(() => pointer.classList.remove("tick"), 65);
+        if (ticks >= maxTicks) clearInterval(tickTimer);
+      }, 135);
+
+      setTimeout(() => {
+        state.isSpinning = false;
+        document.getElementById("btn-spin-center").disabled = false;
+        document.getElementById("btn-spin-main").disabled = false;
+
+        const chosen = PROMPTS_BANK[targetIndex];
+        const badge = document.getElementById("landed-badge");
+        badge.className = `landed-badge ${chosen.type}`;
+        badge.textContent =
+          chosen.type === "email"
+            ? `${chosen.code} • WRITE AN EMAIL (7 MIN)`
+            : `${chosen.code} • ACADEMIC DISCUSSION (10 MIN)`;
+        document.getElementById("landed-title").textContent = chosen.title;
+        document.getElementById("landed-banner").classList.remove("view-hidden");
+
+        playTone(587.33, "sine", 0.16, 0.08, 0);
+        playTone(880, "sine", 0.24, 0.09, 0.1);
+      }, 4250);
+    }
+
+    /* ==========================================================================
+       ARENA INITIALIZATION & SHUFFLING
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      // Guarantee scrambled array is not accidentally already in exact order
+      if (copy.every((item, idx) => item.originalIndex === idx) && copy.length > 1) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    function enterArena() {
+      if (state.selectedPromptIndex === null) return;
+      const prompt = PROMPTS_BANK[state.selectedPromptIndex];
+      state.activePrompt = prompt;
+      state.nextExpectedIndex = 0;
+      state.attempts = 0;
+      state.correctClicks = 0;
+      state.roundXp = 0;
+      state.bestRoundStreak = 0;
+
+      state.scrambledPool = shuffleArray(
+        prompt.blocks.map((b, idx) => ({
+          ...b,
+          originalIndex: idx
+        }))
+      );
+
+      document.getElementById("wheel-stage").classList.add("view-hidden");
+      document.getElementById("arena-stage").classList.remove("view-hidden");
+
+      const pill = document.getElementById("arena-task-pill");
+      pill.className = `arena-task-pill ${prompt.type}`;
+      pill.textContent =
+        prompt.type === "email"
+          ? `${prompt.code} • Write an Email (7 Minutes)`
+          : `${prompt.code} • Academic Discussion (10 Minutes)`;
+
+      renderArenaPrompt();
+      renderArenaMoves();
+      renderAssembledZone();
+      renderScrambledBlocks();
+      setCoachFeedback(
+        "neutral",
+        `Start with ${prompt.blocks[0].move}. Click the sentence block below that opens this response cleanly.`
+      );
+    }
+
+    function returnToWheel() {
+      document.getElementById("arena-stage").classList.add("view-hidden");
+      document.getElementById("wheel-stage").classList.remove("view-hidden");
+      renderWheelSvg();
+    }
+
+    function renderArenaPrompt() {
+      const p = state.activePrompt;
+      document.getElementById("arena-prompt-title").textContent = p.title;
+      const body = document.getElementById("arena-prompt-body");
+
+      if (p.type === "email") {
+        body.innerHTML = `
+          <div class="email-meta-box">
+            <div class="email-meta-row"><strong>To:</strong> ${p.recipient}</div>
+            <div class="email-meta-row"><strong>Subject:</strong> ${p.subject}</div>
+          </div>
+          <div class="prompt-scenario-text">${p.scenario}</div>
+          <p style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.3rem;">In your email, do the following:</p>
+          <ul class="prompt-bullets">
+            ${p.bullets.map((b) => `<li>${b}</li>`).join("")}
+          </ul>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="disc-card">
+            <div class="disc-author">${p.professor.name} (Professor)</div>
+            <div>${p.professor.text}</div>
+          </div>
+          ${p.students
+            .map(
+              (s) => `
+            <div class="disc-card">
+              <div class="disc-author">${s.name} (Classmate)</div>
+              <div>${s.text}</div>
+            </div>
+          `
+            )
+            .join("")}
+        `;
+      }
+    }
+
+    function renderArenaMoves() {
+      const p = state.activePrompt;
+      const list = document.getElementById("moves-list");
+      list.innerHTML = p.blocks
+        .map((b, idx) => {
+          const isDone = idx < state.nextExpectedIndex;
+          const isNext = idx === state.nextExpectedIndex;
+          const cls = isDone ? "move-slot done" : isNext ? "move-slot next-target" : "move-slot";
+          return `
+            <li class="${cls}" id="move-slot-${idx}">
+              <span class="move-num">${isDone ? "✓" : idx + 1}</span>
+              <span>${b.move}</span>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAssembledZone() {
+      const p = state.activePrompt;
+      const zone = document.getElementById("assembled-zone");
+      const total = p.blocks.length;
+      document.getElementById("assembly-counter").textContent = `${state.nextExpectedIndex} / ${total} Placed`;
+
+      if (state.nextExpectedIndex === 0) {
+        zone.classList.remove("has-items");
+        zone.innerHTML = `
+          <div class="assembled-placeholder">
+            Click the <strong>opening sentence block</strong> below to begin assembling the response in logical order.
+          </div>
+        `;
+        return;
+      }
+
+      zone.classList.add("has-items");
+      const placed = p.blocks.slice(0, state.nextExpectedIndex);
+      zone.innerHTML = placed
+        .map(
+          (b, idx) => `
+          <div class="placed-sentence">
+            <span class="placed-tag">Move ${idx + 1}</span>
+            <span>${b.text}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderScrambledBlocks() {
+      const grid = document.getElementById("scrambled-grid");
+      const letters = ["A", "B", "C", "D", "E", "F", "G"];
+      grid.innerHTML = state.scrambledPool
+        .map(
+          (item, poolIdx) => `
+          <button class="block-card" id="block-card-${item.originalIndex}" onclick="handleBlockClick(${item.originalIndex})">
+            <span class="block-letter">${letters[poolIdx] || poolIdx + 1}</span>
+            <span>${item.text}</span>
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function setCoachFeedback(mode, message) {
+      const box = document.getElementById("coach-feedback");
+      box.className = `coach-feedback ${mode}`;
+      document.getElementById("coach-feedback-text").textContent = message;
+    }
+
+    /* ==========================================================================
+       CLICK-TO-SEQUENCE INTERACTION & CONFIDENCE COACHING
+       ========================================================================== */
+    function handleBlockClick(originalIndex) {
+      const p = state.activePrompt;
+      if (!p || state.nextExpectedIndex >= p.blocks.length) return;
+
+      state.attempts += 1;
+
+      if (originalIndex === state.nextExpectedIndex) {
+        // Correct placement!
+        state.correctClicks += 1;
+        state.streak += 1;
+        if (state.streak > state.bestRoundStreak) {
+          state.bestRoundStreak = state.streak;
+        }
+
+        const bonus = state.streak >= 3 ? 25 : 15;
+        state.xp += bonus;
+        state.roundXp += bonus;
+
+        playCorrectSound(state.streak);
+
+        // Remove from scrambled pool and advance index
+        state.scrambledPool = state.scrambledPool.filter((b) => b.originalIndex !== originalIndex);
+        state.nextExpectedIndex += 1;
+
+        updateHud();
+        renderArenaMoves();
+        renderAssembledZone();
+        renderScrambledBlocks();
+
+        if (state.nextExpectedIndex < p.blocks.length) {
+          const nextMoveName = p.blocks[state.nextExpectedIndex].move;
+          setCoachFeedback(
+            "affirm",
+            `+${bonus} XP${state.streak >= 2 ? ` (${state.streak}x Streak!)` : ""}! Clean transition. Next up: ${nextMoveName}.`
+          );
+        } else {
+          // Completed entire response!
+          setCoachFeedback("affirm", "Complete! All structural blocks locked into place.");
+          completeRound();
+        }
+      } else {
+        // Gentle, confidence-protecting rhetorical nudge
+        state.streak = 0;
+        updateHud();
+        playNudgeSound();
+
+        const card = document.getElementById(`block-card-${originalIndex}`);
+        if (card) {
+          card.classList.remove("shake");
+          void card.offsetWidth; // trigger reflow
+          card.classList.add("shake");
+        }
+
+        const expectedBlock = p.blocks[state.nextExpectedIndex];
+        const clickedBlock = p.blocks[originalIndex];
+        setCoachFeedback(
+          "nudge",
+          `Hold on! That block belongs later (${clickedBlock.move}). ${expectedBlock.nudge}`
+        );
+      }
+    }
+
+    function triggerBlueprintHint() {
+      const p = state.activePrompt;
+      if (!p || state.nextExpectedIndex >= p.blocks.length) return;
+
+      const targetIdx = state.nextExpectedIndex;
+      const moveEl = document.getElementById(`move-slot-${targetIdx}`);
+      const cardEl = document.getElementById(`block-card-${targetIdx}`);
+
+      if (moveEl) {
+        moveEl.classList.add("hint-glow");
+        setTimeout(() => moveEl.classList.remove("hint-glow"), 1800);
+      }
+      if (cardEl) {
+        cardEl.classList.add("hint-highlight");
+        setTimeout(() => cardEl.classList.remove("hint-highlight"), 1800);
+      }
+
+      playTone(660, "sine", 0.14, 0.06, 0);
+      setCoachFeedback("neutral", `Blueprint Peek: ${p.blocks[targetIdx].nudge}`);
+    }
+
+    /* ==========================================================================
+       POST-ROUND "CHERRY ON TOP" DEBRIEF & NEXT SPIN
+       ========================================================================== */
+    function completeRound() {
+      const p = state.activePrompt;
+      const completionBonus = 50;
+      state.xp += completionBonus;
+      state.roundXp += completionBonus;
+      state.completedIds.add(p.id);
+      updateHud();
+      playVictoryFanfare();
+
+      const accuracy = Math.round((state.correctClicks / Math.max(1, state.attempts)) * 100);
+      document.getElementById("debrief-heading").textContent =
+        accuracy === 100 ? "Flawless Architecture!" : "Structure Mastered!";
+      document.getElementById("debrief-subtitle").textContent =
+        `${p.title} (${state.completedIds.size}/10 Challenges Completed)`;
+
+      document.getElementById("debrief-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("debrief-streak").textContent = `${state.bestRoundStreak}`;
+      document.getElementById("debrief-xp").textContent = `+${state.roundXp} XP`;
+
+      document.getElementById("debrief-cohesion-list").innerHTML = p.cohesionNotes
+        .map((note) => `<li>${note}</li>`)
+        .join("");
+      document.getElementById("debrief-exam-tip").textContent = p.examTip;
+
+      // Reset reflection buttons
+      document.querySelectorAll(".btn-reflect").forEach((btn) => btn.classList.remove("selected"));
+
+      setTimeout(() => {
+        document.getElementById("debrief-modal").classList.add("open");
+      }, 450);
+    }
+
+    function selectReflection(btn, label) {
+      document.querySelectorAll(".btn-reflect").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      if (state.activePrompt) {
+        state.reflections[state.activePrompt.id] = label;
+      }
+      playTone(740, "sine", 0.12, 0.06, 0);
+    }
+
+    function closeDebriefAndSpinNext() {
+      document.getElementById("debrief-modal").classList.remove("open");
+      returnToWheel();
+      setTimeout(() => {
+        spinWheel();
+      }, 250);
+    }
+
+    // Boot App
+    window.addEventListener("DOMContentLoaded", () => {
+      renderWheelSvg();
+      updateHud();
+    });
+  </script>
+</body>
+</html>
